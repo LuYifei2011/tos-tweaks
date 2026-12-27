@@ -1,0 +1,21 @@
+{
+  "name": "tos-tweaks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "npm run build && npm run build:pages && node --test tests/*.test.mjs",
+    "dev": "vite",
+    "build:pages": "tsc --noEmit && vite build --config vite.pages.ts",
+    "preview:pages": "vite preview --config vite.pages.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "playwright": "1.65.0",
+    "tweetnacl": "1.0.3",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vite-plugin-monkey": "8.1.1"
+  }
+}

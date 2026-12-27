@@ -1,0 +1,23 @@
+[data-tos-tweaks-dialog="move-to-trash"] .el-message-box__title > .el-message-box__status.el-icon-error {
+  display: inline-block;
+  width: var(--tos-tweaks-icon-size);
+  height: var(--tos-tweaks-icon-size);
+  font-size: 0;
+  background: currentColor;
+  /* Use the TOS theme’s existing error icon color. */
+  --tos-tweaks-icon-size: 18px;
+  border-radius: 0;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-tos-tweaks-dialog="move-to-trash"] .el-message-box__status.el-icon-error::before {
+  content: none;
+}
+
+[data-tos-tweaks-dialog="move-to-trash"] .el-message-box__title > span:last-child {
+  display: inline-block;
+  max-width: min(340px, 65vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}

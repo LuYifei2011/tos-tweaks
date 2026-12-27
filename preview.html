@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOS Tweaks · 补丁预览</title>
+<style>
+  body { color-scheme:dark; background:#111215; color:#efeff1; font:16px system-ui; margin:4vw auto; padding:0 24px; max-width:1120px }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px }
+  h1 { font-size:24px; margin:0 }
+  h2 { font-size:19px; margin:0 0 16px }
+  p, figcaption { color:#aaaeb7; font-size:14px; line-height:1.6 }
+  section { margin:28px 0; padding-top:24px; border-top:1px solid #34353b }
+  .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,528px),1fr)); gap:20px }
+  figure { overflow:auto; margin:0 }
+  iframe { display:block; margin-top:8px; border:0; border-radius:12px; width:100%; min-width:528px; height:226px }
+  a { background:#9fcaff; color:#101e31; font-weight:600; padding:9px 16px; border-radius:8px; text-decoration:none; font-size:14px }
+  select { margin-bottom:16px; font:inherit; font-size:14px; padding:6px 10px; border:1px solid #45474e; border-radius:6px; background:#202228 }
+  a:hover { background:#bfdcff }
+</style>
+<header>
+  <h1>TOS Tweaks · 补丁预览</h1>
+</header>
+<p>使用模拟文件对比修改效果，无需连接 NAS。</p>
+<main></main>
+<script type="module">
+  if (import.meta.env.DEV) {
+    const install = document.createElement('a');
+    install.href = '/tos-dev.user.js';
+    install.textContent = '安装开发版用户脚本';
+    document.querySelector('header').append(install);
+  }
+  const fixtures = import.meta.glob('/tests/fixtures/*.html', {
+    eager: true, query: '?raw', import: 'default',
+  });
+  for (const [path, html] of Object.entries(fixtures).sort(([a], [b]) => a.localeCompare(b))) {
+    const id = path.split('/').pop().slice(0, -5);
+    const fixture = new DOMParser().parseFromString(html, 'text/html');
+    const title = fixture.title || id;
+    const section = document.createElement('section');
+    section.id = id;
+    const heading = document.createElement('h2');
+    heading.textContent = title;
+    const pair = document.createElement('div');
+    pair.className = 'pair';
+    for (const [label, suffix] of [['修改前', ''], ['修改后', '?patched']]) {
+      const figure = document.createElement('figure');
+      const caption = document.createElement('figcaption');
+      caption.textContent = label;
+      const frame = document.createElement('iframe');
+      frame.title = title + ' · ' + label;
+      frame.src = (import.meta.env.DEV ? path : '.' + path) + suffix;
+      figure.append(caption, frame);
+      pair.append(figure);
+    }
+    section.append(heading);
+    const controls = fixture.querySelector('template[data-controls]');
+    if (controls) {
+      const selector = controls.content.querySelector('select').cloneNode(true);
+      for (const frame of pair.querySelectorAll('iframe')) {
+        const sync = () => frame.contentDocument.dispatchEvent(
+          new CustomEvent('scenario', { detail: selector.value }),
+        );
+        selector.addEventListener('change', sync);
+        frame.addEventListener('load', sync);
+      }
+      section.append(selector);
+    }
+    section.append(pair);
+    document.querySelector('main').append(section);
+  }
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</html>
