@@ -22,7 +22,7 @@
         </div>
         <div class="el-message-box__content">
           <div class="el-message-box__container">
-            <div class="el-message-box__message"><p>您确定要永久删除所选文件吗？删除后无法恢复。</p></div>
+            <div class="el-message-box__message"><p>您确定要永久删除所选文件吗？删除后将无法恢复。</p></div>
           </div>
         </div>
         <div class="el-message-box__btns">
@@ -36,36 +36,46 @@
 <template data-controls>
   <select aria-label="模拟操作">
     <option value="permanent-delete">永久删除</option>
+    <option value="permanent-multiple">永久删除 · 2 个项目</option>
     <option value="empty-trash">清空回收站</option>
     <option value="restore-files">恢复</option>
     <option value="replace-file">替换</option>
     <option value="restart">重新启动</option>
     <option value="shut-down">关机</option>
+    <option value="log-out">退出登录</option>
   </select>
 </template>
 <script>
   const messages = {
-    'permanent-delete': '您确定要永久删除所选文件吗？删除后无法恢复。',
-    'empty-trash': '您确定要清空回收站吗？删除后无法恢复。',
+    'permanent-delete': '您确定要永久删除所选文件吗？删除后将无法恢复。',
+    'permanent-multiple': '您确定要永久删除所选的 2 项文件吗？删除后将无法恢复。',
+    'empty-trash': '您确定要清空回收站吗?',
     'restore-files': '您确定要将所选文件还原到原始位置吗？',
     'replace-file': '目标位置已存在同名文件，是否替换？',
-    'restart': '您确定要重新启动 TNAS 吗？',
-    'shut-down': '您确定要关闭 TNAS 吗？',
+    'restart': '您确认要重启设备吗？',
+    'shut-down': '您确认要关机吗？',
+    'log-out': '您确定要退出登录吗？',
   };
+  const captions = { restart: '重新启动', 'shut-down': '关机', 'log-out': '登出' };
   const app = document.querySelector('.example');
   const micro = app.querySelector('micro-app-body');
   const modal = app.querySelector('[role=dialog]');
   document.addEventListener('scenario', ({ detail }) => {
-    const system = ['restart', 'shut-down'].includes(detail);
+    const system = Object.hasOwn(captions, detail);
+    app.querySelector('#fileListFooter span').textContent = '已选择的项目： ' + (detail === 'permanent-multiple' ? 2 : 1);
     app.classList.toggle('x-dialog-filemanage', !system);
     micro.parentElement.hidden = system;
     (system ? app : micro).append(modal);
     modal.querySelector('p').textContent = messages[detail];
-    const title = ['restore-files', 'replace-file'].includes(detail) ? '提示' : '警告';
+    const title = captions[detail] ?? (['restore-files', 'replace-file'].includes(detail) ? '提示' : '警告');
     modal.querySelector('.el-message-box__title span:last-child').textContent = title;
     modal.setAttribute('aria-label', title);
     modal.querySelector('.el-button--primary span').textContent = '确认';
-    modal.querySelector('.el-button--primary').style.background = title === '提示' ? '#1262c1' : '';
+    const blue = system || title === '提示';
+    modal.querySelector('.el-message-box__status').className =
+      'el-message-box__status ' + (blue ? 'el-icon-warning blue' : 'el-icon-error');
+    modal.querySelector('.el-button--primary').className =
+      'el-button el-button--default el-button--small el-button--primary ' + (blue ? 'emphasis' : 'error');
   });
 </script>
 </html>

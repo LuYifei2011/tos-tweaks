@@ -3,7 +3,7 @@ import { confirmation } from '../confirmation';
 export const replaceFile = confirmation({
   id: 'replace-file',
   title: '替换同名文件',
-  description: '同名文件冲突时，用「替换」说明操作。跳过含有多个处理选项的窗口。',
+  description: '仅在 TOS 询问是否覆盖同名文件时显示「替换」。保留自动改名和多选项窗口的原有行为。',
   category: '文件管理',
   developedOn: '7.0.1720',
   fixtureOnly: true,

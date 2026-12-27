@@ -6,10 +6,10 @@ export const emptyTrash = confirmation({
   description: '明确清空整个回收站的操作，保留原文中的恢复限制。',
   category: '文件管理',
   developedOn: '7.0.1720',
-  fixtureOnly: true,
   preview: 'permanent-delete',
 }, {
   messages: [
+    '您确定要清空回收站吗?',
     '您确定要清空回收站吗？',
     '您确定要清空回收站吗？删除后无法恢复。',
     '您确定要清空回收站吗？此操作无法撤销。',

@@ -41,6 +41,9 @@
 </template>
 <script>
   document.addEventListener('scenario', event => {
+    document.querySelector('p').textContent = event.detail === '3'
+      ? '您确定要删除所选的 3 项文件吗？删除后可在回收站中恢复。'
+      : '您确定要删除所选文件吗？删除后可在回收站中恢复。';
     document.querySelector('#fileListFooter span').textContent =
       event.detail ? '已选择的项目： ' + event.detail : '';
   });

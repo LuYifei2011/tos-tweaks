@@ -21,6 +21,7 @@ import { restoreFiles } from './patches/restore-files';
 import { replaceFile } from './patches/replace-file';
 import { restart } from './patches/restart';
 import { shutDown } from './patches/shut-down';
+import { logOut } from './patches/log-out';
 import { darkContrast } from './patches/dark-contrast';
 import { statusSpacing } from './patches/status-spacing';
 import { successMessages } from './patches/success-messages';
@@ -29,7 +30,7 @@ const modules: readonly (Patch | DialogPatch)[] = [
   appLauncherSwipe, appLauncherSearch, appLauncherKeyboard,
   windowSnap, windowOverview,
   fileNavigationSwipe, copyPath, finderShortcuts, macFileShortcuts, quickLook, renameSelection, fileSizeFormat, moveToTrash,
-  permanentDelete, emptyTrash, restoreFiles, replaceFile, restart, shutDown,
+  permanentDelete, emptyTrash, restoreFiles, replaceFile, restart, shutDown, logOut,
   statusSpacing, darkContrast, focusVisible, reducedMotion, successMessages,
 ];
 

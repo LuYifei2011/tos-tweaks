@@ -1,4 +1,4 @@
-import { checkMacPreview, checkMessagePreview, checkSettingsPreview } from './browser.mjs';
+import { checkConfirmationsPreview, checkMacPreview, checkMessagePreview, checkSettingsPreview } from './browser.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
@@ -66,6 +66,7 @@ test('static gallery works under a Pages repository path and contains only publi
     assert.equal(await before.getByRole('button', { name: '确认' }).count(), 1);
     assert.equal(await after.getByRole('button', { name: '移到回收站' }).count(), 1);
   }
+  await checkConfirmationsPreview(page);
   await checkMacPreview(page);
   await checkMessagePreview(page);
   await checkSettingsPreview(page);

@@ -9,6 +9,7 @@ export const moveToTrash = confirmation({
   developedOn: '7.0.1720',
 }, {
   messages: ['您确定要删除所选文件吗？删除后可在回收站中恢复。'],
+  counted: count => `您确定要删除所选的 ${count} 项文件吗？删除后可在回收站中恢复。`,
   action: '移到回收站',
   question: subject => '要将' + subject + '移到回收站吗？',
   body: '你可以从回收站中恢复所选文件。',

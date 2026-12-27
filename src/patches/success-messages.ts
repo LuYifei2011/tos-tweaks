@@ -12,7 +12,6 @@ export const successMessages: Patch = {
   category: '易用性',
   description: '同一容器内同时出现多条相同的纯文本成功提示时只显示一条。保留错误、警告、带操作的通知和 TOS 自带的通知堆叠。',
   developedOn: '7.0.1720',
-  fixtureOnly: true,
   start() {
     const alerts = new Set<HTMLElement>();
     function group() {

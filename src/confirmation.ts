@@ -1,6 +1,6 @@
 import type { DialogPatch } from './dialogs';
 import type { PatchMetadata } from './patch';
-import { selectionLabel } from './selection';
+import { readSelection, selectionLabel } from './selection';
 import './confirmation.css';
 
 function singleText(dialog: Element, selector: string) {
@@ -12,7 +12,9 @@ function singleText(dialog: Element, selector: string) {
 }
 
 type Rule = {
-  messages: readonly string[];
+  messages?: readonly string[];
+  prompts?: readonly [heading: string, message: string][];
+  counted?: (count: number) => string;
   action: string;
   question: (subject: string) => string;
   body?: string | ((message: string) => string);
@@ -35,19 +37,27 @@ export function confirmation(metadata: PatchMetadata, rule: Rule): DialogPatch {
       const cancel = singleText(dialog, '.el-message-box__btns > button:not(.el-button--primary) > span');
       if (!heading || !message || !action || !cancel || original(cancel).trim() !== '取消' ||
           dialog.querySelectorAll('.el-message-box__btns > button').length !== 2 ||
-          !['警告', '提示'].includes(original(heading).trim()) ||
-          !['确认', '确定'].includes(original(action).trim()) ||
-          !rule.messages.includes(original(message).trim())) return;
+          !['确认', '确定'].includes(original(action).trim())) return;
+
+      const caption = original(heading).trim();
+      const source = original(message).trim();
+      const generic = ['警告', '提示'].includes(caption);
+      const exact = (generic && rule.messages?.includes(source)) ||
+        rule.prompts?.some(([title, body]) => title === caption && body === source);
+      if (!exact) {
+        if (!generic || !app || !rule.counted) return;
+        const count = readSelection(app)?.count;
+        if (!count || count < 2 || rule.counted(count) !== source) return;
+      }
 
       const title = rule.question(app ? selectionLabel(app) : '');
       const labels = new Map<Element, string>();
       const close = dialog.querySelector('.el-message-box__headerbtn');
-      if ([original(heading).trim(), heading.data.trim()].includes(dialog.getAttribute('aria-label') ?? '')) {
+      if ([caption, heading.data.trim()].includes(dialog.getAttribute('aria-label') ?? '')) {
         labels.set(dialog, title);
       }
       if (close && ['Close', '关闭'].includes(close.getAttribute('aria-label') ?? '')) labels.set(close, '关闭');
       const texts = new Map([[heading, title], [action, rule.action]]);
-      const source = original(message).trim();
       const body = typeof rule.body === 'function' ? rule.body(source) : rule.body;
       if (body) texts.set(message, body);
       return { texts, labels };
@@ -57,5 +67,5 @@ export function confirmation(metadata: PatchMetadata, rule: Rule): DialogPatch {
 
 // Only used for the exact deletion prompts listed in each rule.
 export function deletionWarning(message: string) {
-  return message.slice(message.indexOf('？') + 1);
+  return message.slice(message.search(/[？?]/) + 1);
 }

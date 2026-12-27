@@ -82,3 +82,20 @@ export async function checkSettingsPreview(page) {
   assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
   assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth && el.querySelector('.tt-list').clientHeight > 80));
 }
+
+export async function checkConfirmationsPreview(page) {
+  const group = page.locator('#permanent-delete');
+  const before = group.frameLocator('iframe').first();
+  const after = group.frameLocator('iframe').last();
+  for (const [id, title, action] of [
+    ['log-out', '登出', '退出登录'], ['restart', '重新启动', '重新启动'], ['shut-down', '关机', '关机'],
+    ['empty-trash', '警告', '清空回收站'], ['permanent-multiple', '警告', '永久删除'],
+  ]) {
+    await group.getByRole('combobox').selectOption(id);
+    await after.getByRole('button', { name: action, exact: true }).waitFor({ timeout: 3000 });
+    assert.equal(await before.getByRole('dialog', { name: title, exact: true }).count(), 1);
+    assert.equal(await before.getByRole('button', { name: '确认' }).count(), 1);
+    assert.equal(await after.getByRole('dialog').getAttribute('data-tos-tweaks-dialog'),
+      id === 'permanent-multiple' ? 'permanent-delete' : id);
+  }
+}
