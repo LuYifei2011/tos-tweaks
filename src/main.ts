@@ -37,22 +37,48 @@ export const patches = modules.map(patch => ({
   ...patch,
 }));
 
-export function start(enabled: Readonly<Record<string, boolean>> = {}) {
-  const dialogs: DialogPatch[] = [];
-  const stops: (() => void)[] = [];
-  for (const patch of patches) {
-    if (!(enabled[patch.id] ?? patch.defaultEnabled)) continue;
-    if ('match' in patch) dialogs.push(patch);
-    else {
+// Keep unrelated patches running (e.g. a snapped window) when a switch changes.
+export function createRuntime() {
+  const running = new Map<string, () => void>();
+  let dialogs: DialogPatch[] = [];
+  let stopDialogs: (() => void) | undefined;
+  function apply(enabled: Readonly<Record<string, boolean>>) {
+    const next: DialogPatch[] = [];
+    for (const patch of patches) {
+      const on = enabled[patch.id] ?? patch.defaultEnabled;
+      if ('match' in patch) {
+        if (on) next.push(patch);
+        continue;
+      }
+      const stop = running.get(patch.id);
       try {
-        stops.push(patch.start());
+        if (on && !stop) running.set(patch.id, patch.start());
+        if (!on && stop) {
+          running.delete(patch.id);
+          stop();
+        }
       } catch (error) {
         console.error('[TOS Tweaks]', patch.id, error);
       }
     }
+    if (dialogs.length !== next.length || next.some((item, i) => item !== dialogs[i])) {
+      stopDialogs?.();
+      dialogs = next;
+      stopDialogs = next.length ? watchDialogs(next) : undefined;
+    }
   }
-  if (dialogs.length) stops.push(watchDialogs(dialogs));
-  return () => {
-    for (const stop of stops.splice(0).reverse()) stop();
-  };
+  function stop() {
+    stopDialogs?.();
+    dialogs = [];
+    stopDialogs = undefined;
+    for (const dispose of [...running.values()].reverse()) dispose();
+    running.clear();
+  }
+  return { apply, stop };
+}
+
+export function start(enabled: Readonly<Record<string, boolean>> = {}) {
+  const runtime = createRuntime();
+  runtime.apply(enabled);
+  return runtime.stop;
 }

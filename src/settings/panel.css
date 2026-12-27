@@ -1,0 +1,102 @@
+/* The original content stays mounted so switching back preserves unsaved fields. */
+[data-tos-tweaks-settings] > .tos-dialog-frame { display: none !important }
+[data-tos-tweaks-settings] > .tos-dialog-left .tab .activetag { top: var(--tt-tab-top) !important }
+[data-tos-tweaks-settings] > .tos-dialog-left .tab li.tab-list.active:not(:hover) { color: inherit !important }
+[data-tos-tweaks-settings] > .tos-dialog-left .tab li.tos-tweaks-entry,
+.tos-tweaks-entry .tab-list-iconfont { color: var(--common-normal-color, #3491fa) }
+.tos-tweaks-entry { cursor: pointer }
+.tos-tweaks-entry:focus-visible, .tos-tweaks-panel :is(button,input):focus-visible {
+  outline: 2px solid var(--common-normal-color, #3491fa) !important;
+  outline-offset: 2px;
+}
+.tos-tweaks-panel {
+  --tt-accent: var(--common-normal-color, #3491fa);
+  --tt-text: var(--common-font-level1, #222);
+  --tt-muted: var(--common-font-level2, #555);
+  --tt-line: var(--common-line-level1, #e4e7ed);
+  --tt-hover: var(--common-hoverbg-color, #f5f7fa);
+  --tt-pad: 24px;
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--tt-muted);
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--compoents-bg-color, #fff);
+  container-type: inline-size;
+}
+.tos-tweaks-panel * { box-sizing: border-box }
+.tos-tweaks-panel [hidden] { display: none !important }
+.tos-tweaks-panel :is(button,input) {
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.tos-tweaks-panel :is(.tt-header,.tt-actions,.tt-row,.tt-footer,.tt-tabs) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tos-tweaks-panel .tt-header { margin: 0 var(--tt-pad); gap: 14px; border-bottom: 1px solid var(--tt-line) }
+.tos-tweaks-panel .tt-tabs { gap: 24px; overflow: auto; scrollbar-width: none }
+.tos-tweaks-panel .tt-tabs button { position: relative; white-space: nowrap; height: 48px; flex-shrink: 0 }
+.tos-tweaks-panel .tt-tabs button:focus-visible { outline-offset: -2px !important }
+.tos-tweaks-panel .tt-tabs button:is(:hover,[aria-selected=true]) { color: var(--tt-accent) }
+.tos-tweaks-panel .tt-tabs [aria-selected=true]::after {
+  content: ''; position: absolute; bottom: 0; inset-inline: 0; height: 2px; background: currentColor;
+}
+.tos-tweaks-panel input.tt-search {
+  cursor: text; padding: 0 10px; height: 30px; width: 190px; min-width: 0;
+  border: 1px solid var(--common-input-border-color, #dcdfe6); border-radius: 4px; color: var(--tt-text);
+}
+.tos-tweaks-panel input.tt-search::placeholder { color: var(--common-font-level3, #898e99) }
+.tos-tweaks-panel .tt-actions { margin: 0 var(--tt-pad); min-height: 46px; font-size: 13px }
+.tos-tweaks-panel .tt-actions button { color: var(--tt-accent); padding: 4px 0 }
+.tos-tweaks-panel .tt-actions button:hover { text-decoration: underline }
+.tos-tweaks-panel .tt-list { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 var(--tt-pad) 16px }
+.tos-tweaks-panel .tt-row {
+  gap: 20px; padding: 15px 0; border-bottom: 1px solid var(--tt-line); cursor: pointer;
+}
+.tos-tweaks-panel .tt-row:first-child { border-top: 1px solid var(--tt-line) }
+.tos-tweaks-panel .tt-row:hover { background: var(--tt-hover); box-shadow: 8px 0 var(--tt-hover), -8px 0 var(--tt-hover) }
+.tos-tweaks-panel .tt-name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--tt-text); font-weight: 500 }
+.tos-tweaks-panel :is(.tt-note,.tt-group) { color: var(--tt-muted); font-size: 12px; font-weight: 400 }
+.tos-tweaks-panel .tt-note { border: 1px solid var(--tt-line); padding: 0 6px; line-height: 18px; border-radius: 4px }
+.tos-tweaks-panel .tt-description { display: block; margin-top: 5px; font-size: 13px; line-height: 1.6 }
+.tos-tweaks-panel input.tt-switch {
+  appearance: none; flex: none; width: 40px; height: 20px; border-radius: 10px;
+  background: var(--common-gray-color, #b4bbc4); padding: 2px;
+}
+.tos-tweaks-panel input.tt-switch::before {
+  content: ''; display: block; width: 16px; height: 16px; background: white; border-radius: 50%;
+}
+.tos-tweaks-panel input.tt-switch:checked { background: var(--tt-accent) }
+.tos-tweaks-panel input.tt-switch:checked::before { transform: translateX(20px) }
+@media (prefers-reduced-motion: no-preference) {
+  .tos-tweaks-panel input.tt-switch { transition: background-color .15s }
+  .tos-tweaks-panel input.tt-switch::before { transition: transform .15s }
+}
+.tos-tweaks-panel .tt-empty { text-align: center; margin-top: 32px }
+.tos-tweaks-panel .tt-footer {
+  padding: 8px var(--tt-pad); gap: 12px; min-height: 54px; border-top: 1px solid var(--tt-line); font-size: 13px;
+}
+.tos-tweaks-panel .tt-footer button {
+  flex-shrink: 0; border: 1px solid var(--common-line-level2, #dcdfe6);
+  color: var(--tt-text); border-radius: 4px; padding: 5px 15px;
+}
+.tos-tweaks-panel .tt-footer button:enabled:hover { color: var(--tt-accent); border-color: currentColor }
+.tos-tweaks-panel .tt-footer button:disabled { opacity: .45; cursor: default }
+@container (max-width: 630px) {
+  .tos-tweaks-panel :is(.tt-header,.tt-actions,.tt-list,.tt-footer) { --tt-pad: 14px }
+  .tos-tweaks-panel .tt-header { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 0 10px }
+  .tos-tweaks-panel .tt-tabs { gap: 12px }
+  .tos-tweaks-panel .tt-tabs button { height: 36px }
+  .tos-tweaks-panel input.tt-search { width: 100% }
+  .tos-tweaks-panel .tt-actions { min-height: 36px }
+  .tos-tweaks-panel .tt-row { padding: 10px 0; gap: 12px }
+}

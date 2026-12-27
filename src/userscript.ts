@@ -1,5 +1,5 @@
-import { start } from './main';
+import { startSettings } from './settings';
 import target from '../target.json';
 
 export const stop = location.origin === new URL(target.origin).origin && location.pathname.startsWith('/tos/')
-  ? start() : undefined;
+  ? startSettings() : undefined;

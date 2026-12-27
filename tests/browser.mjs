@@ -13,7 +13,8 @@ export async function fixture(run, id = 'move-to-trash', url = tos.href) {
   }
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: { width: 528, height: 226 }, deviceScaleFactor: 2 });
+    const context = await browser.newContext({ viewport: { width: 528, height: 226 }, deviceScaleFactor: 2 });
+    const page = await context.newPage();
     // Serve only the local fixture, including when the real NAS is online.
     await page.route('**/*', route => route.request().isNavigationRequest()
       ? route.fulfill({ contentType: 'text/html', body: html }) : route.abort());
@@ -43,4 +44,22 @@ export async function checkMessagePreview(page) {
   }, undefined, { timeout: 1500 });
   assert.deepEqual(await read(native), ['rgb(13, 71, 24)', '100px', '46px', 'el-message__icon el-icon-success']);
   assert.deepEqual(await read(patched), await read(native));
+}
+
+export async function checkSettingsPreview(page) {
+  const group = page.locator('#settings');
+  const before = group.frameLocator('iframe').first();
+  const after = group.frameLocator('iframe').last();
+  const panel = after.locator('.tos-tweaks-panel');
+  await panel.waitFor({ timeout: 4000 });
+  assert.equal(await before.locator('.tos-tweaks-entry').count(), 0);
+  assert.equal(await after.getByRole('tab').count(), 5);
+  await after.getByRole('tab', { name: '易用性' }).click({ timeout: 2500 });
+  await after.getByRole('switch', { name: '突出键盘焦点' }).click({ timeout: 2500 });
+  assert.equal(await after.locator('html[data-tos-tweaks-focus]').count(), 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem('tos-tweaks:patches:v1')), null);
+  assert.equal(await page.frameLocator('#file-navigation-swipe iframe').last().locator('html[data-tos-tweaks-focus]').count(), 1);
+  await group.getByRole('combobox').selectOption('light');
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth && el.querySelector('.tt-list').clientHeight > 80));
 }

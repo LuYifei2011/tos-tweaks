@@ -30,6 +30,7 @@
   figcaption { color:var(--muted); font-size:14px; margin-bottom:8px }
   figure:last-child figcaption { color:var(--accent) }
   iframe { display:block; border:0; border-radius:12px; width:100%; min-width:528px; height:226px; zoom:var(--scale,1) }
+  #settings iframe { height:490px }
 </style>
 <header id="top">
   <div>
@@ -98,6 +99,10 @@
 
   function render(registry) {
     const entries = new Map(registry.map(patch => [patch.id, patch]));
+    entries.set('settings', {
+      id: 'settings', category: '用户设置', title: 'TOS Tweaks 设置面板', developedOn: '7.0.1720',
+      description: '在右侧按分类开启或关闭补丁，也可以搜索名称和快捷键。这里的选择仅在当前示例中生效。',
+    });
     // Show new fixtures even while their patch is still being developed.
     for (const [path, html] of Object.entries(fixtures)) {
       const id = path.split('/').pop().slice(0, -5);

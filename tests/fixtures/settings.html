@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>用户设置 · TOS Tweaks</title>
+<style>
+  :root {
+    --compoents-bg-color:#0f1112; --common-normal-color:#3491fa;
+    --common-font-level1:white; --common-font-level2:#bab8b6; --common-font-level3:#999;
+    --common-line-level1:#272e3b; --common-line-level2:#38404e; --common-gray-color:#777e8a;
+    --common-input-border-color:#38404e; --common-hoverbg-color:#1e2122; --selection:#133c69;
+  }
+  :root.light {
+    --compoents-bg-color:#fff; --common-normal-color:#1671ce;
+    --common-font-level1:#171b20; --common-font-level2:#525860; --common-font-level3:#707781;
+    --common-line-level1:#e4e7ed; --common-line-level2:#c7ced6; --common-gray-color:#a5adb6;
+    --common-input-border-color:#d3dae3; --common-hoverbg-color:#f5f7fa; --selection:#e1efff;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--compoents-bg-color); color:var(--common-font-level2); font:14px system-ui }
+  .tos-dialog-header { padding:0 14px; line-height:38px; border-bottom:1px solid var(--common-line-level1); font-weight:600 }
+  .tos-dialog-wrap { display:flex; height:calc(100vh - 39px); overflow:hidden }
+  .tos-dialog-left { width:142px; border-right:1px solid var(--common-line-level1) }
+  .el-scrollbar__view { position:relative; padding-top:5px }
+  .activetag { background:var(--selection); position:absolute; inset:5px 8px auto; height:36px; border-radius:6px }
+  .tab ul { margin:0 8px; padding:0 }
+  .tab-list { display:flex; align-items:center; position:relative; cursor:pointer; height:36px; margin-bottom:5px; padding:0 6px; gap:5px }
+  .tab-list-iconfont { display:grid; place-items:center; width:20px; color:var(--common-normal-color) }
+  .tab-list.active, .tab-list:hover { color:var(--common-normal-color) }
+  .tos-dialog-frame { flex:1; padding:16px }
+  .tos-dialog-frame h2 { font-size:17px; margin:0 0 18px; color:var(--common-font-level1) }
+  .tos-dialog-frame label { display:block; margin:12px 0 }
+  .tos-dialog-frame input { accent-color:var(--common-normal-color); vertical-align:middle }
+</style>
+<div class="x-dialog-user_setting">
+  <div class="tos-dialog">
+    <div class="tos-dialog-header">用户设置</div>
+    <div class="tos-dialog-wrap">
+      <div class="tos-dialog-left">
+        <div class="tab"><div class="el-scrollbar__view">
+          <div class="activetag"></div>
+          <ul>
+            <li class="tab-list active" data-id="setting_user"><span class="tab-list-iconfont">◎</span><span class="tab-list-title">账号</span></li>
+            <li class="tab-list" data-id="wall"><span class="tab-list-iconfont">◈</span><span class="tab-list-title">显示</span></li>
+          </ul>
+        </div></div>
+      </div>
+      <div class="tos-dialog-frame user_setting">
+        <div id="account">
+          <h2>账号</h2>
+          <label><input type="checkbox"> 不要在登出 TOS 时提示确认信息</label>
+          <label><input type="checkbox"> 不要在重新启动 TOS 时提示确认信息</label>
+          <label><input type="checkbox"> 不要在关机时提示确认信息</label>
+        </div>
+        <div id="display" hidden><h2>显示模式</h2>常规模式　 暗黑模式</div>
+      </div>
+    </div>
+  </div>
+</div>
+<template data-controls>
+  <select aria-label="设置面板外观">
+    <option value="dark">暗黑模式</option>
+    <option value="light">常规模式</option>
+  </select>
+</template>
+<script>
+  const items = document.querySelectorAll('.tab-list');
+  for (const item of items) item.onclick = () => {
+    for (const other of items) other.classList.toggle('active', item === other);
+    document.querySelector('.activetag').style.top = item.offsetTop + 'px';
+    const display = item.dataset.id === 'wall';
+    document.querySelector('#account').hidden = display;
+    document.querySelector('#display').hidden = !display;
+  };
+  document.addEventListener('scenario', event =>
+    document.documentElement.classList.toggle('light', event.detail === 'light'));
+</script>
+</html>
