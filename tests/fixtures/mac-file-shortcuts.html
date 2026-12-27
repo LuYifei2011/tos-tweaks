@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>文件管理 · Mac 文件操作快捷键</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:#0f1112; color:#bab8b6; font:14px/20px system-ui; --common-font-level2:#bab8b6 }
+  .file-manager-wrapper { padding:12px 16px }
+  ul { list-style:none; margin:0; padding:0 }
+  .tool-list { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px }
+  button { color:inherit; font:inherit; background:transparent; border:0; cursor:pointer }
+  .iconMore { font:16px system-ui; cursor:pointer; display:block; width:40px; text-align:center }
+  .virtual-list-item { padding:8px 12px; border-radius:6px; cursor:default }
+  .virtual-list-item::before { content:'▤'; color:#79bbff; margin-right:8px }
+  .selected { background:#133c69 }
+  #fileListFooter { margin-top:18px; font-size:13px }
+  .rClick_menu { position:absolute; right:16px; top:46px; background:#151718; border:1px solid #38404e;
+    border-radius:8px; box-shadow:0 6px 20px #0008; padding:5px; width:190px }
+  .context-menu-item { padding:5px 10px; cursor:pointer; border-radius:4px }
+  .context-menu-item:hover { background:#133c69 }
+  .context-menu-item > span { display:flex; justify-content:space-between }
+  b { color:#999; font-weight:400 }
+  dialog { color:#eee; background:#141619; border:1px solid #38404e; border-radius:8px; padding:20px; text-align:center }
+  dialog::backdrop { background:#0009 }
+  dialog button { border:1px solid #555; padding:4px 16px; border-radius:4px }
+</style>
+<div class="view_desktop"><div class="tos-main-apps"><div class="desktop_icons">
+  <div class="x-dialog-filemanage">
+    <div class="tos-dialog" style="position:relative;z-index:5000">
+      <div class="file-manager-wrapper">
+        <div class="tool">
+          <ul class="tool-list">
+            <li id="pathNavigator"><div class="crumbs"><span class="btnGroup"><button>我的文件</button></span></div></li>
+            <li class="tool-list-item"><span class="icon-wraper"><i class="iconMore" aria-label="更多">•••</i></span></li>
+          </ul>
+          <div class="el-popper x-toolIcon-panel" hidden><ul class="more"></ul></div>
+        </div>
+        <div class="file-list-view">
+          <div class="virtual-list-item selected" data-path="/我的文件/旅行计划.pdf"><span class="virtualListItem_content"><span class="ellipsis">旅行计划.pdf</span></span></div>
+          <div class="virtual-list-item" data-path="/我的文件/日出.jpg"><span class="virtualListItem_content"><span class="ellipsis">日出.jpg</span></span></div>
+        </div>
+        <div id="fileListFooter"><span>已选择的项目：1</span><p>点文件后试用按键。此示例不会删除文件。</p></div>
+      </div>
+      <div class="rClick_menu">
+        <ul class="context-menu-list">
+          <li class="context-menu-item"><span>删除 <b>Delete</b></span></li>
+          <li class="context-menu-item"><span>属性 <b>Alt+I</b></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div></div></div>
+<dialog><strong></strong><p>本地模拟，文件会保留。</p><button type="button">取消</button></dialog>
+<script>
+  const menu = document.querySelector('.rClick_menu');
+  const placeholder = document.querySelector('.x-toolIcon-panel');
+  const rows = document.querySelectorAll('.virtual-list-item');
+  const status = document.querySelector('#fileListFooter span');
+  const dialog = document.querySelector('dialog');
+  function showMenu(open) { menu.hidden = placeholder.hidden = !open; }
+  function action(name) {
+    showMenu(false);
+    const selected = [...document.querySelectorAll('.selected .ellipsis')];
+    const subject = selected.length === 1 ? '“' + selected[0].textContent + '”' : selected.length + ' 个项目';
+    dialog.querySelector('strong').textContent = name === '删除' ? '要删除' + subject + '吗？' : subject + '的属性';
+    dialog.showModal();
+  }
+  document.querySelector('.iconMore').onclick = () => showMenu(menu.hidden);
+  for (const item of menu.querySelectorAll('li')) item.onclick = () => action(item.firstChild.firstChild.data.trim());
+  for (const row of rows) {
+    row.onclick = event => {
+      if (!event.shiftKey) for (const el of rows) el.classList.remove('selected');
+      row.classList.add('selected');
+      status.textContent = '已选择的项目：' + document.querySelectorAll('.selected').length;
+      showMenu(false);
+    };
+    row.oncontextmenu = event => { event.preventDefault(); row.onclick(event); showMenu(true); };
+  }
+  dialog.querySelector('button').onclick = () => dialog.close();
+  document.addEventListener('keydown', event => {
+    if (dialog.open || event.defaultPrevented) return;
+    if (event.key === 'Escape') showMenu(false);
+    if (event.key === 'Delete') action('删除');
+    if (event.altKey && event.code === 'KeyI') action('属性');
+  });
+</script>
+</html>

@@ -3,7 +3,7 @@ import { visible } from './selection';
 
 export const fileManager = '.x-dialog-filemanage .tos-dialog .file-manager-wrapper';
 
-export function activeManager(target: EventTarget | null) {
+export function activeManager(target: EventTarget | null, ownMenu?: HTMLElement) {
   if (!(target instanceof HTMLElement) ||
       target.closest('input, textarea, select, button, a, [contenteditable], [role="textbox"]')) return;
   const windows = visible(document, appWindow);
@@ -12,7 +12,14 @@ export function activeManager(target: EventTarget | null) {
   if (top.length !== 1 || !top[0].closest('.x-dialog-filemanage')) return;
   const managers = visible(top[0], '.file-manager-wrapper');
   if (managers.length !== 1 || (target !== document.body && !managers[0].contains(target)) ||
-      blocked() || visible(document, '.context-menu-item, .x-toolIcon-panel').length) return;
+      blocked()) return;
+  for (const popup of visible(document, '.context-menu-item, .x-toolIcon-panel')) {
+    if (ownMenu?.contains(popup)) continue;
+    // TOS opens an empty popper beside the file manager's More menu.
+    if (ownMenu && managers[0].contains(popup) && popup.matches('.tool > .x-toolIcon-panel') &&
+        popup.childElementCount === 1 && popup.querySelector(':scope > ul.more:empty')) continue;
+    return;
+  }
   return managers[0];
 }
 

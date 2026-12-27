@@ -25,6 +25,25 @@ export async function fixture(run, id = 'move-to-trash', url = tos.href) {
   }
 }
 
+export async function checkMacPreview(page) {
+  const group = page.locator('#mac-file-shortcuts');
+  const before = group.frameLocator('iframe').first();
+  const after = group.frameLocator('iframe').last();
+  const marker = '[data-tos-tweaks-mac-key]';
+  await after.locator('html[data-tos-tweaks-focus]').waitFor({ state: 'attached', timeout: 3500 });
+  assert.equal(await before.locator(marker).count(), 0);
+  const mac = await page.evaluate(() => navigator.platform.startsWith('Mac'));
+  assert.equal(await after.locator(marker).count(), mac ? 2 : 0);
+  await after.locator('.virtual-list-item').first().click({ timeout: 2500 });
+  if (mac) {
+    await page.keyboard.press('Meta+Backspace');
+    const dialog = after.getByRole('dialog');
+    await dialog.waitFor({ timeout: 2000 });
+    assert.match(await dialog.innerText(), /要删除“旅行计划.pdf”吗/);
+    await dialog.getByRole('button', { name: '取消' }).click();
+  }
+}
+
 export async function checkMessagePreview(page) {
   const group = page.locator('#file-navigation-swipe');
   const native = group.frameLocator('iframe').first();

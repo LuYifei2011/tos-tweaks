@@ -1,0 +1,4 @@
+.x-dialog-filemanage .context-menu-item > span > b[data-tos-tweaks-mac-key]::before {
+  content: attr(data-tos-tweaks-mac-key) " / ";
+  color: var(--common-font-level2, currentColor);
+}

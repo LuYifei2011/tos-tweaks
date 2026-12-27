@@ -1,4 +1,4 @@
-import { checkMessagePreview, checkSettingsPreview } from './browser.mjs';
+import { checkMacPreview, checkMessagePreview, checkSettingsPreview } from './browser.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
@@ -32,6 +32,7 @@ test('preview discovers fixtures, serves the installer and hot swaps patches in 
       assert.equal(await page.locator('iframe[src="' + path + suffix + '"]').count(), 1);
     }
   }
+  await checkMacPreview(page);
   await checkMessagePreview(page);
   await checkSettingsPreview(page);
   const url = await page.locator('header a').evaluate(link => link.href);

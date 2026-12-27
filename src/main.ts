@@ -7,6 +7,7 @@ import { windowSnap } from './patches/window-snap';
 import { windowOverview } from './patches/window-overview';
 import { fileNavigationSwipe } from './patches/file-navigation-swipe';
 import { copyPath } from './patches/copy-path';
+import { macFileShortcuts } from './patches/mac-file-shortcuts';
 import { finderShortcuts } from './patches/finder-shortcuts';
 import { moveToTrash } from './patches/move-to-trash';
 import { fileSizeFormat } from './patches/file-size-format';
@@ -27,7 +28,7 @@ import { successMessages } from './patches/success-messages';
 const modules: readonly (Patch | DialogPatch)[] = [
   appLauncherSwipe, appLauncherSearch, appLauncherKeyboard,
   windowSnap, windowOverview,
-  fileNavigationSwipe, copyPath, finderShortcuts, quickLook, renameSelection, fileSizeFormat, moveToTrash,
+  fileNavigationSwipe, copyPath, finderShortcuts, macFileShortcuts, quickLook, renameSelection, fileSizeFormat, moveToTrash,
   permanentDelete, emptyTrash, restoreFiles, replaceFile, restart, shutDown,
   statusSpacing, darkContrast, focusVisible, reducedMotion, successMessages,
 ];
