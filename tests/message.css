@@ -1,0 +1,16 @@
+/* Stand-in for the TOS dark theme. The userscript uses the host's own styles. */
+.el-message {
+  display:flex; align-items:center; width:fit-content; margin:0 auto; box-sizing:border-box;
+  padding:12px 15px; border:1px solid transparent; border-radius:4px; color:white;
+  font:14px/20px system-ui,sans-serif; background:#0d4718; --icon:#34c759;
+}
+.el-message--error { background:#551b1c; --icon:#ff635c }
+.el-message--warning { background:#52330c; --icon:#ffb946 }
+.el-message__content { margin:0 }
+.el-message__icon {
+  display:grid; place-items:center; margin:0 5px 0 1px; width:14px; height:14px;
+  border-radius:50%; background:var(--icon); font:700 11px/1 system-ui; color:#101113;
+}
+.el-icon-success::before { content:'✓' }
+.el-icon-error::before { content:'×' }
+.el-message-fade-enter, .el-message-fade-leave-active { opacity:0 }

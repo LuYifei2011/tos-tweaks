@@ -1,0 +1,5 @@
+.x-allapp .app-item[data-tos-tweaks-tile]:focus {
+  outline: 2px solid #97cdff;
+  outline-offset: 2px;
+  border-radius: 8px;
+}

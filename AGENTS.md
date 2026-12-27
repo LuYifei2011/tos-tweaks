@@ -5,3 +5,6 @@
 - 可见改动统一使用 HTML 前后对比。将脱敏示例放在 `tests/fixtures/<id>.html`，用 `<title>` 命名，预览页会自动发现并生成 `#<id>` 锚点。多状态场景使用 `template[data-controls]` 中的下拉菜单和 `scenario` 事件。无需维护 PNG 或截图脚本。无可见差异的改动用行为测试和说明覆盖。
 - 本机和 GitHub Pages 共用示例和补丁注册。公开示例禁止包含真实路径、用户数据和会话信息。只部署 `dist-pages/`，保持相对资源路径，不打包本机安装入口、NAS 地址、开发服务或密钥。
 - 补充命中、误匹配和动态更新测试，运行 `npm test`。涉及预览时检查开发模式和 Pages 子路径下的两栏效果。测试不在真实 NAS 上执行删除等操作。
+- 本次开发基线为 TOS 7.0.1720 简体中文。开发版在控制台输出从资源面板读取的 TOS 版本。新增补丁先在原生界面核对功能，避免重复接管。记录当次实际版本，保留已有模块的历史版本。
+- 每个模块按 src/patch.ts 声明 id、title、description、category、developedOn。defaultEnabled 缺省为 true。共用示例用 preview 指向示例 ID，仅模拟验证的规则标注 fixtureOnly。功能模块返回清理函数，弹窗模块共用 watchDialogs。停用和热更新时撤销本模块的监听、样式和临时节点。
+- 手势使用 src/horizontal-gesture.ts。更改后同时验证快速反向、同向二次发力、惯性尾段、斜向滚动、原生表格滚动和浏览器缩放。真实设备上的高风险操作只用脱敏模拟页面测试。

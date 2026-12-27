@@ -1,3 +1,4 @@
+import { checkMessagePreview } from './browser.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
@@ -31,8 +32,14 @@ test('preview discovers fixtures, serves the installer and hot swaps patches in 
       assert.equal(await page.locator('iframe[src="' + path + suffix + '"]').count(), 1);
     }
   }
+  await checkMessagePreview(page);
   const url = await page.locator('header a').evaluate(link => link.href);
   assert.match(await (await fetch(url)).text(), /server:TOS Tweaks/);
+  const entry = page.locator('#move-to-trash');
+  const title = await entry.locator('h2').innerText();
+  assert.equal(await page.locator('nav option[value="move-to-trash"]').innerText(), title);
+  const scenario = entry.getByRole('combobox');
+  await scenario.selectOption('3');
   const [before, after] = [0, 1].map(i => page.frameLocator('#move-to-trash iframe').nth(i));
   const wait = (frame, name) => frame.getByRole('button', { name, exact: true }).waitFor({ timeout: 4000 });
   await wait(before, '确认');
@@ -44,6 +51,8 @@ test('preview discovers fixtures, serves the installer and hot swaps patches in 
     await server.reloadModule(patch);
     await wait(after, alternate ? '测试更新' : '移到回收站');
     assert.ok(await button.evaluate(node => node.isConnected));
+    assert.equal(await scenario.inputValue(), '3');
+    await after.getByRole('dialog', { name: /这 3 个项目/ }).waitFor({ timeout: 4000 });
     await wait(before, '确认');
   }
 });
@@ -62,6 +71,10 @@ test('development loader verifies local updates and replaces styles without a pa
   const revision = JSON.parse(first.payload).rev;
   assert.equal((await fetch(url + '?rev=' + revision)).status, 204);
   await fixture(async page => {
+    const versions = [];
+    page.on('console', message => {
+      if (message.text().startsWith('[TOS Tweaks] TOS ')) versions.push(message.text());
+    });
     // Only the extension transport is simulated. Use the real installer and server output.
     await page.evaluate(() => {
       window.GM_xmlhttpRequest = options => { window.request = options; };
@@ -77,11 +90,18 @@ test('development loader verifies local updates and replaces styles without a pa
     assert.equal(await label(), '确认');
     await deliver(first);
     assert.equal(await label(), '移到回收站');
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML('beforeend', `<div class="page_main"><div class="resource">
+        <div class="device-infoline"><div class="label">其他</div><div class="value">1.2.3</div></div>
+        <div class="device-infoline"><div class="label">TOS 版本</div><div class="value">7.0.1720</div></div>
+      </div></div>`);
+    });
     await page.evaluate(() => { window.oldStyle = document.head.lastElementChild; });
     server.watcher.emit('all', 'change', '/src/selection.ts');
     const next = await (await fetch(url + '?rev=' + revision)).json();
     await deliver(next);
     assert.equal(await label(), '移到回收站');
+    assert.deepEqual(versions, ['[TOS Tweaks] TOS 7.0.1720', '[TOS Tweaks] TOS 7.0.1720']);
     assert.ok(await page.evaluate(() => !window.oldStyle.isConnected && window.focusedButton === document.activeElement));
   });
 });

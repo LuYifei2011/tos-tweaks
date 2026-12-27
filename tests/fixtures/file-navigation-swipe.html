@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>文件管理 · 目录导航与文件操作</title>
+<link rel="stylesheet" href="../message.css">
+<style>
+  .desktop_icons { position:relative; z-index:2 }
+  .el-message { position:fixed; left:50%; transform:translateX(-50%); transition:opacity .3s }
+  * { box-sizing:border-box }
+  body { margin:0; background:#111318; color:#eee; font:14px system-ui,sans-serif }
+  button, input { font:inherit; color:inherit }
+  button { border:0; background:none; cursor:pointer; padding:0 }
+  button:hover { color:#9ac8ff }
+  .file-manager-wrapper { height:100vh; padding:14px 16px; display:flex; flex-direction:column; gap:10px }
+  .tool-list { margin:0; padding:0; list-style:none; display:flex; align-items:center; gap:8px }
+  .tool-list-item { cursor:pointer }
+  .tool-list-item i { display:grid; place-items:center; width:26px; height:26px; font:26px/1 system-ui }
+  .disable { color:#565a61; cursor:default }
+  #pathNavigator { border:1px solid #343943; border-radius:5px; flex:1; padding:6px 12px }
+  .virtual-list-item { border-radius:6px; padding:7px 12px; display:flex; align-items:center; gap:10px; cursor:default }
+  .virtual-list-item::before { content:""; display:block; width:18px; height:14px; background:#f8c244; border-radius:2px }
+  .image::before { background:linear-gradient(145deg,#aecfff 50%,#489b69 51%) }
+  .virtualListItem_content:last-child { margin-left:auto; color:#bfc8d5; font-size:13px }
+  .selected { background:#1a4067 }
+  input { background:#182536; border:0; border-radius:3px; outline:1px solid #6eaff8; padding:0 3px }
+  #fileListFooter { margin-top:auto; color:#b1bac9; font-size:13px; display:flex; gap:6px; align-items:center }
+  .rClick_menu { position:fixed; z-index:10 }
+  .context-menu-list { padding:4px; margin:0; width:150px; list-style:none; border:1px solid #414653;
+    border-radius:8px; background:#111317; box-shadow:0 6px 24px #0008 }
+  .context-menu-item { padding:4px 12px; line-height:22px; border-radius:4px; cursor:pointer }
+  .context-menu-item:hover, .context-menu-item:focus-visible { background:#1a4067 }
+  dialog { color:#efeff1; background:#1a202c; border:1px solid #4c5261; border-radius:8px; text-align:center }
+  dialog::backdrop { background:#0008 }
+  svg { display:block; width:200px; margin-bottom:8px }
+</style>
+<div class="view_desktop"><div class="tos-main-apps"><div class="desktop_icons">
+  <div class="x-dialog-filemanage">
+    <div class="tos-dialog" style="position:relative;z-index:5000">
+      <div class="file-manager-wrapper">
+        <ul class="tool-list">
+          <li class="tool-list-item"><span class="el-tooltip icon-wraper"><i class="iconfont iconBack" aria-label="后退">‹</i></span></li>
+          <li class="tool-list-item"><span class="el-tooltip icon-wraper"><i class="iconfont iconNext" aria-label="前进">›</i></span></li>
+          <li id="pathNavigator"><div class="crumbs path"></div></li>
+          <li class="tool-list-item"><span class="el-tooltip icon-wraper"><i class="iconfont iconCreate" aria-label="新建">＋</i></span></li>
+          <li><button type="button" id="rename">重命名</button></li>
+        </ul>
+        <div class="file-list-view"></div>
+        <div id="fileListFooter"><span>已选择的项目：1</span><span>双指横滑切换目录，右键复制路径，空格预览图片。</span></div>
+      </div>
+      <div class="rClick_menu" hidden>
+        <ul class="context-menu-list">
+          <li class="context-menu-item refresh"><span>复制<b></b></span></li>
+          <li class="context-menu-item refresh"><span>重命名</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div></div></div>
+<dialog id="newFolder">新建文件夹　<button>关闭</button></dialog>
+<dialog id="picture">
+  <svg viewBox="0 0 200 100" role="img" aria-label="山顶日出">
+    <rect width="200" height="100" fill="#eab0a0"/>
+    <circle cx="130" cy="49" r="27" fill="#ffe1ac"/>
+    <path d="M0 37L100 85L200 40V100H0Z" fill="#826785"/>
+    <path d="M0 50L55 80L125 50L200 83V100H0Z" fill="#443e5a"/>
+  </svg>
+  <button>关闭预览</button>
+</dialog>
+<script>
+  const paths = ['我的文件', '照片', '旅行'];
+  const [back, forward, create] = document.querySelectorAll('.tool-list-item');
+  const list = document.querySelector('.file-list-view');
+  const crumbs = document.querySelector('.crumbs');
+  const menu = document.querySelector('.rClick_menu');
+  // Simulate the native command's feedback without touching the clipboard.
+  menu.querySelector('li').onclick = () => {
+    menu.hidden = true;
+    document.querySelector('#native-copy')?.remove();
+    const message = document.createElement('div');
+    message.id = 'native-copy';
+    message.className = 'el-message el-message--success';
+    message.setAttribute('role', 'alert');
+    message.style.cssText = 'top:100px;z-index:2010';
+    message.innerHTML = '<i class="el-message__icon el-icon-success"></i><p class="el-message__content">已添加到粘贴板。</p>';
+    document.body.append(message);
+    setTimeout(() => message.remove(), 2000);
+  };
+  menu.querySelector('li:last-child').onclick = () => { menu.hidden = true; rename(); };
+  document.addEventListener('mousedown', e => {
+    if (!menu.contains(e.target)) menu.hidden = true;
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === ' ' && e.target === document.body) e.preventDefault();
+    if (e.key === 'Escape') menu.hidden = true;
+  }, true);
+  let current = 1;
+  function show(index) {
+    if (index < 0 || index >= paths.length) return;
+    current = index;
+    const parts = paths.slice(0, index + 1);
+    crumbs.replaceChildren();
+    parts.forEach((name, i) => {
+      const group = document.createElement('span');
+      group.className = 'btnGroup';
+      const btn = document.createElement('button');
+      btn.className = 'el-button el-button--default';
+      btn.textContent = name;
+      btn.onclick = () => show(i);
+      if (i) crumbs.append(' / ');
+      group.append(btn);
+      crumbs.append(group);
+    });
+    back.classList.toggle('disable', index === 0);
+    forward.classList.toggle('disable', index === paths.length - 1);
+    const names = [[paths[index + 1] || '海边', '文件夹'], ['日出.jpg', 'JPEG 图片'], ['晚霞.png', 'PNG 图片']];
+    list.replaceChildren(...names.map(([name, type], i) => {
+      const row = document.createElement('div');
+      row.className = 'virtual-list-item' + (i ? ' image' : '') + (i === 1 ? ' selected' : '');
+      row.dataset.path = '/' + parts.join('/') + '/' + name;
+      for (const label of [name, type]) {
+        const cell = document.createElement('div');
+        cell.className = 'virtualListItem_content';
+        const span = document.createElement('span');
+        span.className = 'ellipsis';
+        span.textContent = label;
+        cell.append(span);
+        row.append(cell);
+      }
+      row.onclick = () => {
+        for (const item of list.children) item.classList.toggle('selected', item === row);
+      };
+      row.oncontextmenu = event => {
+        event.preventDefault();
+        row.onclick();
+        menu.hidden = false;
+        menu.style.left = Math.min(event.clientX, innerWidth - 156) + 'px';
+        menu.style.top = Math.min(event.clientY, innerHeight - 76) + 'px';
+      };
+      row.ondblclick = () => i ? document.querySelector('#picture').showModal() : show(index + 1);
+      return row;
+    }));
+  }
+  function rename() {
+    const field = list.querySelector('.selected .ellipsis');
+    if (!field || list.querySelector('input')) return;
+    const input = document.createElement('input');
+    input.className = 'el-input__inner';
+    input.autocomplete = 'off';
+    input.value = field.textContent;
+    field.replaceWith(input);
+    input.focus({ preventScroll:true });
+    input.select();
+    input.onblur = () => input.replaceWith(field);
+    input.onkeydown = event => {
+      if (event.key === 'Escape' || event.key === 'Enter') input.blur();
+    };
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'F2') rename();
+  });
+  document.querySelector('#rename').onclick = rename;
+  back.onclick = () => show(current - 1);
+  forward.onclick = () => show(current + 1);
+  create.onclick = () => document.querySelector('#newFolder').showModal();
+  for (const btn of document.querySelectorAll('dialog button')) btn.onclick = () => btn.closest('dialog').close();
+  show(current);
+</script>
+</html>

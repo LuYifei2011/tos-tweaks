@@ -35,7 +35,7 @@ export function live(nas: URL): Plugin {
       let revision = randomUUID();
       let cached: Promise<string> | undefined;
       server.watcher.on('all', (_, path) => {
-        if (/\/src\//.test(path) || path.endsWith('/target.json')) {
+        if (/\/(?:src|dev)\//.test(path) || path.endsWith('/target.json')) {
           revision = randomUUID();
           cached = undefined;
         }
@@ -80,7 +80,7 @@ ${loader.code}`);
             return;
           }
           const rev = revision;
-          cached ??= bundle('src/userscript.ts').then(output => {
+          cached ??= bundle('dev/entry.ts').then(output => {
             const payload = JSON.stringify({ rev, ...output });
             const signature = nacl.sign.detached(Buffer.from(payload), key.secretKey);
             return JSON.stringify({ payload, signature: Array.from(signature) });

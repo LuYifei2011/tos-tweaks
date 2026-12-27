@@ -1,5 +1,6 @@
-export interface DialogPatch {
-  id: string;
+import type { PatchMetadata } from './patch';
+
+export interface DialogPatch extends PatchMetadata {
   match(dialog: Element, original: (node: Text) => string): DialogChanges | undefined;
 }
 

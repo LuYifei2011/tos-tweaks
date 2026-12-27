@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>文件管理 · 选区和工具栏</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; color:#c2c4c6; background:#0f1112; font:14px/1.5 system-ui,sans-serif }
+  .tos-dialog { background:#0f1112 }
+  .file-manager-wrapper { display:grid; height:100vh; padding:0 18px; grid-template:54px 1fr 44px / 104px 1fr }
+  .tool-list, #fileListFooter { grid-column:1 / -1 }
+  .folder-tree__body { line-height:28px }
+  .folder-tree__title { color:#7c7c7c; font-size:13px }
+  .tool-list { display:flex; gap:16px; align-items:center; margin:0; padding:0; list-style:none }
+  .icon-wraper { display:grid; place-items:center; width:26px; height:26px; border-radius:5px; outline:none }
+  i { font:24px/1 system-ui }
+  .guide { margin-left:auto; font-size:13px }
+  .row { display:flex; justify-content:space-between; align-items:center; padding:0 12px; height:34px; border-radius:6px }
+  .heading { background:#181b1e; font-weight:500 }
+  .selected { background:#1a3e69 }
+  #fileListFooter { display:flex; align-items:center; border-top:1px solid #30353a; font-variant-numeric:tabular-nums }
+  #fileListFooter span:first-child { margin-right:24px }
+</style>
+<div class="x-dialog-filemanage">
+  <div class="tos-dialog">
+    <div class="file-manager-wrapper">
+      <ul class="tool-list">
+        <li class="tool-list-item"><span class="el-tooltip icon-wraper" tabindex="0" aria-label="后退"><i>‹</i></span></li>
+        <li class="tool-list-item"><span class="el-tooltip icon-wraper" tabindex="0" aria-label="前进"><i>›</i></span></li>
+        <li class="tool-list-item"><span class="el-tooltip icon-wraper" tabindex="0" aria-label="刷新"><i>↻</i></span></li>
+        <li class="guide">点击空白处，按 Tab 键切换焦点</li>
+      </ul>
+      <aside class="folder-tree__body">
+        <div class="folder-tree__title">用户空间</div>
+        <div>我的文件</div>
+        <div class="folder-tree__title">位置</div>
+        <div>回收站</div>
+      </aside>
+      <div class="file-list-view">
+        <div class="row heading t">
+          <div class="title_item"><div class="title_item_content"><span class="el-tooltip title-text">名称</span></div></div>
+          <div class="title_item"><div class="title_item_content"><span class="el-tooltip title-text">大小</span></div></div>
+        </div>
+        <div class="row virtual-list-item selected">
+          <div class="virtualListItem_content"><span class="ellipsis">阅读清单.txt</span></div>
+          <div class="virtualListItem_content"><span class="ellipsis">151 B</span></div>
+        </div>
+        <div class="row virtual-list-item">
+          <div class="virtualListItem_content"><span class="ellipsis">旅行计划.pdf</span></div>
+          <div class="virtualListItem_content"><span class="ellipsis">1.50 MB</span></div>
+        </div>
+      </div>
+      <div id="fileListFooter"><span> 总数: 2 </span><span> 已选择的项目： 1 </span><span>  （151.00 B）  </span></div>
+    </div>
+  </div>
+</div>
+<template data-controls>
+  <select aria-label="选择文件大小">
+    <option value="151.00 B">阅读清单.txt</option>
+    <option value="1.50 MB">旅行计划.pdf</option>
+  </select>
+</template>
+<script>
+  document.addEventListener('scenario', event => {
+    const rows = document.querySelectorAll('.row:not(.heading)');
+    rows[0].classList.toggle('selected', event.detail === '151.00 B');
+    rows[1].classList.toggle('selected', event.detail === '1.50 MB');
+    document.querySelector('#fileListFooter span:last-child').textContent = '  （' + event.detail + '）  ';
+  });
+</script>
+</html>

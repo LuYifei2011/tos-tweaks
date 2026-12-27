@@ -1,0 +1,7 @@
+@media (prefers-reduced-motion: reduce) {
+  /* Keep a nonzero duration so transitionend still fires. */
+  [data-tos-tweaks-motion] .view_desktop > .tos-main-apps > .desktop_icons > [class*="x-dialog-"] > .tos-dialog {
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+  }
+}

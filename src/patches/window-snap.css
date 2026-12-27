@@ -1,0 +1,17 @@
+.desktop_icons .tos-dialog[data-tos-tweaks-snap]:not(.tos-dialog-max),
+.desktop_icons > .tos-tweaks-snap-guide {
+  box-sizing: border-box !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 50% !important;
+  height: 100% !important;
+}
+.desktop_icons :is(.tos-dialog, .tos-tweaks-snap-guide)[data-tos-tweaks-snap="right"]:not(.tos-dialog-max) { left: 50% !important }
+.desktop_icons > .tos-tweaks-snap-guide {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2147483646;
+  background: rgba(69, 153, 255, .18);
+  border: 2px solid #60afff;
+  border-radius: 8px;
+}

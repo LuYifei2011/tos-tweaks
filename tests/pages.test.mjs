@@ -1,3 +1,4 @@
+import { checkMessagePreview } from './browser.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
@@ -40,6 +41,23 @@ test('static gallery works under a Pages repository path and contains only publi
   const filesHtml = (await readdir('tests/fixtures')).filter(name => name.endsWith('.html'));
   assert.equal(await page.locator('iframe').count(), filesHtml.length * 2);
   const group = page.locator('#move-to-trash');
+  const menu = page.getByRole('combobox', { name: '跳转到补丁' });
+  const options = await menu.locator('optgroup option').evaluateAll(options =>
+    options.map(option => [option.value, option.label, option.parentElement.label]));
+  assert.equal(options.length, await page.locator('main section').count());
+  assert.ok(options.length >= filesHtml.length);
+  for (const [id, title, category] of options) {
+    const section = page.locator('#' + id);
+    assert.equal(await section.locator('h2').innerText(), title);
+    assert.equal(await section.locator('.summary span').innerText(), category);
+    assert.match(await section.locator('small').innerText(), /TOS \d+(?:\.\d+)+/);
+    assert.ok((await section.locator('p').innerText()).trim());
+  }
+  assert.ok(await page.locator('main a').evaluateAll(links => links.every(link =>
+    document.getElementById(link.hash.slice(1)))));
+  await page.getByRole('link', { name: '回到顶部' }).click();
+  await menu.selectOption('move-to-trash');
+  await page.waitForURL(root + '#move-to-trash');
   const before = group.frameLocator('iframe').first();
   const after = group.frameLocator('iframe').last();
   for (const [value, subject] of [['1', '“旅行计划.pdf”'], ['3', '这 3 个项目'], ['', '所选文件']]) {
@@ -48,5 +66,9 @@ test('static gallery works under a Pages repository path and contains only publi
     assert.equal(await before.getByRole('button', { name: '确认' }).count(), 1);
     assert.equal(await after.getByRole('button', { name: '移到回收站' }).count(), 1);
   }
+  await checkMessagePreview(page);
+  await page.setViewportSize({ width: 375, height: 750 });
+  await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth &&
+    [...document.querySelectorAll('figure')].every(item => item.scrollWidth <= item.clientWidth + 1));
   assert.deepEqual(errors, []);
 });

@@ -4,25 +4,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TOS Tweaks · 补丁预览</title>
 <style>
-  body { color-scheme:dark; background:#111215; color:#efeff1; font:16px system-ui; margin:4vw auto; padding:0 24px; max-width:1120px }
-  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px }
-  h1 { font-size:24px; margin:0 }
-  h2 { font-size:19px; margin:0 0 16px }
-  p, figcaption { color:#aaaeb7; font-size:14px; line-height:1.6 }
-  section { margin:28px 0; padding-top:24px; border-top:1px solid #34353b }
-  .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,528px),1fr)); gap:20px }
-  figure { overflow:auto; margin:0 }
-  iframe { display:block; margin-top:8px; border:0; border-radius:12px; width:100%; min-width:528px; height:226px }
-  a { background:#9fcaff; color:#101e31; font-weight:600; padding:9px 16px; border-radius:8px; text-decoration:none; font-size:14px }
-  select { margin-bottom:16px; font:inherit; font-size:14px; padding:6px 10px; border:1px solid #45474e; border-radius:6px; background:#202228 }
-  a:hover { background:#bfdcff }
+  :root { color-scheme:dark; background:#111215; color:#efeff1; font:15px/1.6 system-ui; --line:#34353b; --muted:#b3b6c0; --accent:#9fcaff }
+  body { max-width:1120px; margin:0 auto; padding:0 clamp(16px,3vw,32px) 10vh }
+  header, nav, .info, .summary { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px }
+  header { padding:clamp(24px,5vw,56px) 0 16px }
+  h1, h2, p, figure { margin:0 }
+  h1 { font-size:clamp(24px,4vw,32px); letter-spacing:-.02em }
+  h2 { font-size:20px; line-height:1.35 }
+  p { color:var(--muted); margin-top:6px }
+  a { color:var(--accent); text-decoration:none }
+  a:hover { text-decoration:underline }
+  header a { background:var(--accent); color:#101e31; font-weight:600; padding:9px 16px; border-radius:8px }
+  nav { position:sticky; top:0; z-index:1; padding:10px 0; background:#111215; border-bottom:1px solid var(--line); font-size:14px }
+  select { font:inherit; font-size:14px; max-width:100%; padding:7px 10px; border:1px solid #45474e; border-radius:8px; background:#202228 }
+  nav select { max-width:calc(100% - 80px) }
+  section { padding:32px 0; scroll-margin-top:60px }
+  section + section { border-top:1px solid var(--line) }
+  .summary { justify-content:flex-start; gap:6px 14px; font-size:13px; color:var(--muted) }
+  .summary span { color:var(--accent); font-weight:600 }
+  small { font-size:inherit }
+  h2 a { color:inherit }
+  h2 a:hover, section:target h2 a { color:var(--accent) }
+  .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,528px),1fr)); gap:18px; margin-top:18px }
+  figure { overflow:auto }
+  figcaption { color:var(--muted); font-size:14px; margin-bottom:8px }
+  figure:last-child figcaption { color:var(--accent) }
+  iframe { display:block; border:0; border-radius:12px; width:100%; min-width:528px; height:226px; zoom:var(--scale,1) }
 </style>
-<header>
-  <h1>TOS Tweaks · 补丁预览</h1>
+<header id="top">
+  <div>
+    <h1>TOS Tweaks · 补丁预览</h1>
+    <p>在模拟界面中比较修改前后的效果，无需连接 NAS。版本号记录开发时使用的 TOS。</p>
+  </div>
 </header>
-<p>使用模拟文件对比修改效果，无需连接 NAS。</p>
+<nav aria-label="补丁目录">
+  <select aria-label="跳转到补丁"></select>
+  <a href="#top">回到顶部 ↑</a>
+</nav>
 <main></main>
+<template id="entry">
+  <section>
+    <div class="info">
+      <div>
+        <div class="summary"><span></span><small></small></div>
+        <h2><a></a></h2>
+      </div>
+    </div>
+    <p></p>
+  </section>
+</template>
 <script type="module">
+  import { patches } from './src/main.ts';
+
   if (import.meta.env.DEV) {
     const install = document.createElement('a');
     install.href = '/tos-dev.user.js';
@@ -32,14 +65,10 @@
   const fixtures = import.meta.glob('/tests/fixtures/*.html', {
     eager: true, query: '?raw', import: 'default',
   });
-  for (const [path, html] of Object.entries(fixtures).sort(([a], [b]) => a.localeCompare(b))) {
-    const id = path.split('/').pop().slice(0, -5);
-    const fixture = new DOMParser().parseFromString(html, 'text/html');
-    const title = fixture.title || id;
-    const section = document.createElement('section');
-    section.id = id;
-    const heading = document.createElement('h2');
-    heading.textContent = title;
+  const index = document.querySelector('nav select');
+  const main = document.querySelector('main');
+
+  function addPreview(section, path, fixture) {
     const pair = document.createElement('div');
     pair.className = 'pair';
     for (const [label, suffix] of [['修改前', ''], ['修改后', '?patched']]) {
@@ -47,12 +76,11 @@
       const caption = document.createElement('figcaption');
       caption.textContent = label;
       const frame = document.createElement('iframe');
-      frame.title = title + ' · ' + label;
+      frame.title = (fixture.title || section.id) + ' · ' + label;
       frame.src = (import.meta.env.DEV ? path : '.' + path) + suffix;
       figure.append(caption, frame);
       pair.append(figure);
     }
-    section.append(heading);
     const controls = fixture.querySelector('template[data-controls]');
     if (controls) {
       const selector = controls.content.querySelector('select').cloneNode(true);
@@ -63,11 +91,80 @@
         selector.addEventListener('change', sync);
         frame.addEventListener('load', sync);
       }
-      section.append(selector);
+      section.querySelector('.info').append(selector);
     }
     section.append(pair);
-    document.querySelector('main').append(section);
   }
+
+  function render(registry) {
+    const entries = new Map(registry.map(patch => [patch.id, patch]));
+    // Show new fixtures even while their patch is still being developed.
+    for (const [path, html] of Object.entries(fixtures)) {
+      const id = path.split('/').pop().slice(0, -5);
+      const fixture = new DOMParser().parseFromString(html, 'text/html');
+      const patch = entries.get(id) ?? { id, title: fixture.title || id, category: '未注册示例' };
+      entries.set(id, { ...patch, path, fixture });
+    }
+    index.replaceChildren(new Option('跳转到补丁', ''));
+    for (const section of [...main.children]) {
+      if (!entries.has(section.id)) section.remove();
+    }
+    const groups = new Map();
+    for (const patch of entries.values()) {
+      if (!groups.has(patch.category)) groups.set(patch.category, []);
+      groups.get(patch.category).push(patch);
+    }
+    for (const [category, items] of groups) {
+      const group = document.createElement('optgroup');
+      group.label = category;
+      index.append(group);
+      for (const { id, title, description, developedOn, fixtureOnly, path, fixture, preview } of items) {
+        group.append(new Option(title, id));
+        // Preserve each iframe's selection and focus across hot updates.
+        let section = document.getElementById(id);
+        if (!section) {
+          section = document.querySelector('#entry').content.firstElementChild.cloneNode(true);
+          section.id = id;
+          if (fixture) addPreview(section, path, fixture);
+          main.append(section);
+        }
+        section.querySelector('.summary span').textContent = category;
+        section.querySelector('small').textContent = developedOn ? '开发环境 TOS ' + developedOn + (fixtureOnly ? ' · 仅模拟验证' : '') : '';
+        const link = section.querySelector('h2 a');
+        link.textContent = title;
+        link.href = '#' + id;
+        const detail = section.querySelector('p');
+        detail.textContent = description ?? '';
+        if (!fixture && preview && entries.get(preview)?.fixture) {
+          const sample = document.createElement('a');
+          sample.href = '#' + preview;
+          sample.textContent = ' 试用此补丁 →';
+          sample.addEventListener('click', () => {
+            const selector = document.getElementById(preview)?.querySelector('select');
+            if (!selector || ![...selector.options].some(option => option.value === id)) return;
+            selector.value = id;
+            selector.dispatchEvent(new Event('change'));
+          });
+          detail.append(sample);
+        }
+      }
+    }
+  }
+
+  render(patches);
+  if (import.meta.hot) import.meta.hot.accept('./src/main.ts', updated => render(updated.patches));
+  index.addEventListener('change', () => {
+    if (!index.value) return;
+    if (location.hash === '#' + index.value) document.getElementById(index.value).scrollIntoView();
+    else location.hash = index.value;
+    index.value = '';
+  });
+  // Scale narrow screens without changing the simulated desktop's layout.
+  function scaleFrames() {
+    main.style.setProperty('--scale', Math.min(1, main.clientWidth / 528));
+  }
+  scaleFrames();
+  window.addEventListener('resize', scaleFrames);
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
 </script>
 </html>

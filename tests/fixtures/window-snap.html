@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>桌面 · 窗口分屏与概览</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; overflow:hidden; background:linear-gradient(140deg, #193757 15%, #316872 55%, #132840); color:#f6f8ff; font:12px system-ui }
+.container-list { display:flex; justify-content:center; padding:4px }
+.container { display:flex; gap:8px; padding:5px 8px; border-radius:10px; background:#09121d98 }
+.app-item { display:grid; place-items:center; width:26px; height:26px; border-radius:6px; font-weight:600; background:#4e94f5 }
+.app-item + .app-item { background:#319c75 }
+.desktop_icons { position:fixed; inset:44px 0 0 }
+.tos-dialog { position:absolute; display:flex; flex-direction:column; overflow:hidden; background:#161d29;
+  border:1px solid #45505e; border-radius:7px; box-shadow:0 6px 16px #08132073; width:60%; height:78% }
+.tos-dialog-menu { display:flex; align-items:center; background:#222d3a; padding:0 10px; color:#bbc5d1 }
+.tos-dialog-move { flex:1; line-height:30px; cursor:move; user-select:none; color:#eff4f9 }
+.tos-dialog-move::before { content:attr(aria-label) }
+.tos-button-max { font:14px system-ui; color:inherit; background:transparent; border:none; cursor:pointer }
+.tos-dialog-max { left:0 !important; top:0 !important; width:100%; height:100% }
+.tos-dialog.transition { transition:width .15s, height .15s }
+.panel { padding:10px 16px; line-height:2; color:#c1cbd6 }
+.folder { color:#ffd067 }
+progress { width:100%; accent-color:#58c7a2 }
+</style>
+<div class="view_desktop">
+  <div class="container-list"><div class="container backdrop_in">
+    <div class="app-item draggable"><span class="item-box" data-id="filemanage">文</span></div>
+    <div class="app-item draggable"><span class="item-box" data-id="storage">存</span></div>
+  </div></div>
+  <div class="tos-main-apps">
+    <div class="desktop_icons">
+      <div class="x-dialog-filemanage">
+        <div class="tos-dialog" style="left:7%;top:4%;z-index:10">
+          <div class="tos-dialog-header-wrapper"></div>
+          <div class="tos-dialog-menu micro"><div class="tos-dialog-move" aria-label="文件管理"></div><button class="tos-button-max" title="最大化">□</button></div>
+          <div class="panel"><span class="folder">▰</span>　项目资料<br><span class="folder">▰</span>　旅行相册</div>
+        </div>
+      </div>
+      <div class="x-dialog-storage">
+        <div class="tos-dialog" style="left:34%;top:18%;z-index:11">
+          <div class="tos-dialog-header-wrapper"></div>
+          <div class="tos-dialog-menu"><div class="tos-dialog-move" aria-label="存储管理"></div><button class="tos-button-max" title="最大化">□</button></div>
+          <div class="panel">存储空间 1<progress value="35" max="100"></progress>已使用 35%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  let layer = 11;
+  for (const win of document.querySelectorAll('.tos-dialog')) {
+    win.addEventListener('mousedown', () => { win.style.zIndex = ++layer; });
+    const maximize = win.querySelector('.tos-button-max');
+    maximize.onclick = () => {
+      win.classList.add('transition');
+      const full = win.classList.toggle('tos-dialog-max');
+      maximize.title = full ? '向下还原' : '最大化';
+      setTimeout(() => win.classList.remove('transition'), 180);
+    };
+    win.querySelector('.tos-dialog-move').addEventListener('mousedown', event => {
+      if (event.button !== 0) return;
+      const dx = event.clientX - win.offsetLeft;
+      const dy = event.clientY - win.offsetTop;
+      function move(e) {
+        win.style.left = Math.max(0, Math.min(innerWidth - win.offsetWidth, e.clientX - dx)) + 'px';
+        win.style.top = Math.max(0, Math.min(win.offsetParent.clientHeight - win.offsetHeight, e.clientY - dy)) + 'px';
+      }
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', () => window.removeEventListener('mousemove', move), { once: true });
+    });
+  }
+</script>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>操作确认 · 模拟示例</title>
+<link rel="stylesheet" href="../dialog.css">
+<div class="page_main"><div class="view_desktop"></div></div>
+<div class="example x-dialog-filemanage">
+  <micro-app><micro-app-body>
+    <div class="file-manager-wrapper" style="position:absolute;left:10%;top:40%;max-width:60%" inert>
+      <div class="file-list-view">
+        <div class="virtual-list-item selected" data-path="/Example/旅行计划.pdf">
+          <div class="virtualListItem_content"><span class="ellipsis"> 旅行计划.pdf </span></div>
+        </div>
+      </div>
+      <div id="fileListFooter"><span>已选择的项目： 1</span></div>
+    </div>
+    <div class="el-message-box__wrapper" role="dialog" aria-label="警告">
+      <div class="el-message-box">
+        <div class="el-message-box__header">
+          <div class="el-message-box__title"><span class="el-message-box__status el-icon-error"></span><span>警告</span></div>
+          <button type="button" aria-label="Close" class="el-message-box__headerbtn">×</button>
+        </div>
+        <div class="el-message-box__content">
+          <div class="el-message-box__container">
+            <div class="el-message-box__message"><p>您确定要永久删除所选文件吗？删除后无法恢复。</p></div>
+          </div>
+        </div>
+        <div class="el-message-box__btns">
+          <button type="button" class="el-button el-button--default el-button--small"><span>取消</span></button>
+          <button type="button" class="el-button el-button--default el-button--small el-button--primary error"><!----><!----><span> 确认 </span></button>
+        </div>
+      </div>
+    </div>
+  </micro-app-body></micro-app>
+</div>
+<template data-controls>
+  <select aria-label="模拟操作">
+    <option value="permanent-delete">永久删除</option>
+    <option value="empty-trash">清空回收站</option>
+    <option value="restore-files">恢复</option>
+    <option value="replace-file">替换</option>
+    <option value="restart">重新启动</option>
+    <option value="shut-down">关机</option>
+  </select>
+</template>
+<script>
+  const messages = {
+    'permanent-delete': '您确定要永久删除所选文件吗？删除后无法恢复。',
+    'empty-trash': '您确定要清空回收站吗？删除后无法恢复。',
+    'restore-files': '您确定要将所选文件还原到原始位置吗？',
+    'replace-file': '目标位置已存在同名文件，是否替换？',
+    'restart': '您确定要重新启动 TNAS 吗？',
+    'shut-down': '您确定要关闭 TNAS 吗？',
+  };
+  const app = document.querySelector('.example');
+  const micro = app.querySelector('micro-app-body');
+  const modal = app.querySelector('[role=dialog]');
+  document.addEventListener('scenario', ({ detail }) => {
+    const system = ['restart', 'shut-down'].includes(detail);
+    app.classList.toggle('x-dialog-filemanage', !system);
+    micro.parentElement.hidden = system;
+    (system ? app : micro).append(modal);
+    modal.querySelector('p').textContent = messages[detail];
+    const title = ['restore-files', 'replace-file'].includes(detail) ? '提示' : '警告';
+    modal.querySelector('.el-message-box__title span:last-child').textContent = title;
+    modal.setAttribute('aria-label', title);
+    modal.querySelector('.el-button--primary span').textContent = '确认';
+    modal.querySelector('.el-button--primary').style.background = title === '提示' ? '#1262c1' : '';
+  });
+</script>
+</html>

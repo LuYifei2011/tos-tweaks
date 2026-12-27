@@ -1,0 +1,3 @@
+.el-message.el-message--success[data-tos-tweaks-duplicate] {
+  display: none !important;
+}

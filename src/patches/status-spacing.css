@@ -1,0 +1,5 @@
+[data-tos-tweaks-spacing] .x-dialog-filemanage :is(.folder-tree__title, .title_item .title-text),
+[data-tos-tweaks-spacing] .desktop_icons .tos-dialog-control,
+[data-tos-tweaks-spacing] .page_main .resource .device-infoline > .label {
+  text-autospace: ideograph-alpha ideograph-numeric;
+}

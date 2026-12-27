@@ -1,0 +1,68 @@
+/* Keep the live desktop above the resource bar and the overview trigger.
+   A modal backdrop would darken the windows along with the wallpaper. */
+.desktop_icons.tos-tweaks-overview-active {
+  z-index: 5002 !important;
+}
+.desktop_icons.tos-tweaks-overview-active::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: #09121e3d;
+  z-index: 4999;
+}
+.desktop_icons .tos-tweaks-thumbnail {
+  z-index: 5000 !important;
+  transform-origin: top left !important;
+  transform: var(--tos-tweaks-overview) !important;
+  transition: none !important;
+}
+
+.tos-tweaks-overview-trigger {
+  position: fixed;
+  z-index: 5001;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #ffffff38;
+  border-radius: 9px;
+  color: white;
+  background: #142035cb;
+  cursor: pointer;
+}
+.tos-tweaks-overview-trigger:hover { background: #355676 }
+.tos-tweaks-overview-trigger::before,
+.tos-tweaks-overview-trigger::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 7px;
+  border: 1.5px solid;
+  border-radius: 2px;
+  width: 7px;
+  height: 13px;
+}
+.tos-tweaks-overview-trigger::after { left: 18px }
+html body dialog.tos-tweaks-overview[open] {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+html body dialog.tos-tweaks-overview[open]::backdrop { background: transparent !important; backdrop-filter: none !important }
+html body dialog.tos-tweaks-overview[open] button {
+  position: absolute;
+  border: 0;
+  border-radius: 8px;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  cursor: pointer;
+}
+.tos-tweaks-overview button:is(:focus-visible, :hover) { outline: 3px solid #64b3ff }

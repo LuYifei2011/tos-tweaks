@@ -1,0 +1,13 @@
+* { box-sizing: border-box }
+body { margin:0; background:#0b0c0d; color:rgba(255,255,255,.65); font:14px "PingFang SC",sans-serif }
+.x-dialog-filemanage, .example { display:grid; place-items:center; height:100vh }
+.el-message-box { width:480px; height:178px; position:relative; border:1px solid #38404e; background:#0f1112; border-radius:8px; box-shadow:0 12px 32px rgba(0,0,0,.9) }
+.el-message-box__title { height:40px; display:flex; align-items:center; justify-content:center; gap:4px; font-weight:700; line-height:20px }
+.el-icon-error { color:#ff383c; width:18px; height:18px }
+.el-icon-error::before { display:block; content:"!"; background:#ff383c; color:#0f1112; line-height:18px; text-align:center; border-radius:50%; font-weight:800 }
+button { font:inherit; color:inherit; background:transparent; border:0 }
+.el-message-box__headerbtn { position:absolute; top:4px; right:4px; width:24px; height:24px; padding:0; font-size:18px; font-weight:300 }
+.el-message-box__message p { margin:24px 24px 0; line-height:24px }
+.el-message-box__btns { position:absolute; bottom:16px; right:24px; display:flex; gap:12px }
+.el-button { border:1px solid #333; border-radius:4px; padding:0 16px; font-weight:500; height:32px; white-space:nowrap }
+.el-button--primary { background:#ff383c; border-color:#ff383c; color:white; font-weight:500 }

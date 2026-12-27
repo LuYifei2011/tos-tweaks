@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>所有应用 · 横滑、键盘和搜索</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; font:13px system-ui; color:white; background:linear-gradient(120deg,#163354,#202033); text-align:center }
+#v-step-allApp { position:absolute; top:9px; left:12px; padding:2px 4px; cursor:pointer }
+#v-step-allApp img { width:14px; height:14px }
+.mask:not([hidden]) { height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px }
+input { width:170px; padding:5px 10px; background:#0002; color:white; border:1px solid #fff4; border-radius:6px; text-align:center; font:inherit }
+input::placeholder { color:#fffb }
+.appbox, .swipper-wrapper, .swipper-page { width:100% }
+.swipper-page:not(.active) { display:none }
+.page-container { display:grid; grid-template-columns:repeat(4,1fr); gap:4px 12px; padding:0 30px; height:142px; align-content:center }
+.app-item { padding:3px; border-radius:9px; cursor:pointer }
+.app-item:hover { background:#ffffff18 }
+.app-icon { display:block; border-radius:9px; width:36px; height:36px; margin:0 auto 3px; font:600 20px/36px system-ui; box-shadow:inset 0 1px 3px #ffffff52,0 2px 3px #0002 }
+.swipper-pagination { display:flex; height:20px }
+.swipper-pagination-bullet { width:20px; height:20px; cursor:pointer; display:grid; place-items:center }
+.swipper-pagination-bullet::before { content:''; background:#ffffff60; width:8px; height:8px; border-radius:50% }
+.swipper-pagination-bullet.active::before { background:#fff }
+output { display:none }
+.mask[hidden] + output { display:grid; height:100vh; place-items:center; font-size:15px }
+</style>
+<div id="v-step-allApp" class="el-tooltip item" tabindex="0" title="所有应用">
+    <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='white' d='M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0zM9 9h7v7H9z'/%3E%3C/svg%3E#/all_app.svg"> 所有应用
+</div>
+<div class="mask">
+  <div class="search-container"><div class="tos-search x-search">
+    <input class="seachInput" placeholder="搜索" aria-label="搜索">
+  </div></div>
+  <div class="appbox"><div class="x-allapp"><div class="swipper-wrapper"></div></div></div>
+  <div class="swipper-pagination"></div>
+</div>
+<output></output>
+<script>
+  const mask = document.querySelector('.mask');
+  const output = document.querySelector('output');
+  const grid = document.querySelector('.swipper-wrapper');
+  const dots = document.querySelector('.swipper-pagination');
+  const search = document.querySelector('input');
+  const dock = document.querySelector('.el-tooltip');
+  const names = ['文件管理', '日历', '时钟', '照片', '笔记', '音乐', '播客', '备份',
+    '下载', '工具', '通讯录', '设置', '文档', '清单', '计算器', '视频', '图书', '邮件'];
+  function show(index) {
+    for (const root of [grid, dots]) {
+      [...root.children].forEach((child, i) => child.classList.toggle('active', i === index));
+    }
+  }
+  function closeApps(text) {
+    mask.hidden = true;
+    output.textContent = text + ' · 点左上角重新打开';
+    dock.focus();
+  }
+  function render() {
+    grid.replaceChildren();
+    dots.replaceChildren();
+    const matches = names.filter(name => name.includes(search.value));
+    for (let index = 0; index < Math.max(1, matches.length / 8); index++) {
+      const page = document.createElement('div');
+      page.className = 'swipper-page';
+      page.innerHTML = '<div class="page-left"></div><div class="page-container"></div><div class="page-right"></div>';
+      for (const name of matches.slice(index * 8, index * 8 + 8)) {
+        const tile = document.createElement('div');
+        tile.className = 'app-item draggable';
+        tile.dataset.position = 'allApp';
+        tile.dataset.id = names.indexOf(name);
+        tile.title = name;
+        tile.innerHTML = '<span class="app-icon">' + name[0] + '</span>' + name;
+        tile.firstChild.style.backgroundColor = 'hsl(' + (Number(tile.dataset.id) * 43 + 210) + ' 60% 45%)';
+        tile.addEventListener('click', () => closeApps('已模拟打开' + name));
+        page.querySelector('.page-container').append(tile);
+      }
+      grid.append(page);
+      const dot = document.createElement('span');
+      dot.className = 'swipper-pagination-bullet';
+      dot.addEventListener('click', () => show(index));
+      dots.append(dot);
+    }
+    if (matches.length === 0) grid.querySelector('.page-container').textContent = '无匹配结果';
+    show(0);
+  }
+  dock.addEventListener('click', () => {
+    if (!mask.hidden) return closeApps('已关闭');
+    mask.hidden = false;
+    search.value = '';
+    render();
+  });
+  search.addEventListener('input', render);
+  grid.addEventListener('wheel', event => {
+    const index = [...dots.children].indexOf(dots.querySelector('.active'));
+    if (event.deltaY) dots.children[index + Math.sign(event.deltaY)]?.click();
+  });
+  render();
+</script>
+</html>

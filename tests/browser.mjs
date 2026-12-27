@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 
@@ -5,7 +6,11 @@ import target from '../target.json' with { type: 'json' };
 export const tos = new URL('/tos/#/desktop', target.origin);
 export const script = 'dist/tos-tweaks.user.js';
 export async function fixture(run, id = 'move-to-trash', url = tos.href) {
-  const html = await readFile(`tests/fixtures/${id}.html`, 'utf8');
+  let html = await readFile(`tests/fixtures/${id}.html`, 'utf8');
+  for (const css of ['dialog.css', 'message.css']) {
+    const link = `<link rel="stylesheet" href="../${css}">`;
+    if (html.includes(link)) html = html.replace(link, '<style>' + await readFile('tests/' + css, 'utf8') + '</style>');
+  }
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 528, height: 226 }, deviceScaleFactor: 2 });
@@ -17,4 +22,25 @@ export async function fixture(run, id = 'move-to-trash', url = tos.href) {
   } finally {
     await browser.close();
   }
+}
+
+export async function checkMessagePreview(page) {
+  const group = page.locator('#file-navigation-swipe');
+  const native = group.frameLocator('iframe').first();
+  const patched = group.frameLocator('iframe').last();
+  for (const frame of [native, patched]) {
+    await frame.locator('.virtual-list-item').first().click({ button: 'right', timeout: 3000 });
+  }
+  assert.equal(await native.getByText('复制路径', { exact: true }).count(), 0);
+  await patched.locator('body').evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+  });
+  await native.getByText('复制', { exact: true }).click({ timeout: 2000 });
+  await patched.getByRole('menuitem', { name: '复制路径' }).click({ timeout: 2000 });
+  const read = frame => frame.locator('.el-message--success').evaluate(el => {
+    const s = getComputedStyle(el);
+    return [s.backgroundColor, s.top, s.height, el.querySelector('i').className];
+  }, undefined, { timeout: 1500 });
+  assert.deepEqual(await read(native), ['rgb(13, 71, 24)', '100px', '46px', 'el-message__icon el-icon-success']);
+  assert.deepEqual(await read(patched), await read(native));
 }

@@ -1,0 +1,8 @@
+[data-tos-tweaks-dialog] .el-message-box__title > span:last-child {
+  display: inline-block;
+  max-width: min(340px, 65vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}

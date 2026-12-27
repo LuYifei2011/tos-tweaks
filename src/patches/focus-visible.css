@@ -1,0 +1,7 @@
+[data-tos-tweaks-focus] :is(
+  .view_desktop > .container-list .item-box > .el-tooltip.item,
+  .x-dialog-filemanage .file-manager-wrapper .tool-list > .tool-list-item > .el-tooltip.icon-wraper
+)[tabindex="0"]:focus-visible {
+  outline: 2px solid #3288de !important;
+  outline-offset: 2px;
+}
